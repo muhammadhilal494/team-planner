@@ -1,4 +1,6 @@
+
 "use client";
+
 import { useState } from "react";
 import Sidebar from "@/src/components/Sidebar";
 import Header from "@/src/components/Header";
@@ -12,12 +14,16 @@ import { fullAccess, rolePermissions } from "@/src/lib/permissions";
 import { getStats } from "@/src/lib/utils";
 import type { Role, Workspace } from "@/src/lib/types";
 
-type ModalState = { mode: "add" } | { mode: "edit"; taskId: string } | null;
+type ModalState =
+  | { mode: "add" }
+  | { mode: "edit"; taskId: string }
+  | null;
 
 export default function Home() {
   const [workspace, setWorkspace] = useState<Workspace>("personal");
   const [role, setRole] = useState<Role>("owner");
   const [modal, setModal] = useState<ModalState>(null);
+
   const {
     status,
     error,
@@ -32,16 +38,21 @@ export default function Home() {
 
   const personalTasks = getByWorkspace("personal");
   const teamTasks = getByWorkspace("team");
-  const current = workspace === "personal" ? personalTasks : teamTasks;
+
+  const current =
+    workspace === "personal" ? personalTasks : teamTasks;
 
   const isReady = status === "success";
 
-  // Personal workspace is always full access; Team depends on the role
-  const perms = workspace === "personal" ? fullAccess : rolePermissions[role];
+  const perms =
+    workspace === "personal" ? fullAccess : rolePermissions[role];
+
   const canAdd = perms.canEdit && isReady;
 
   const editingTask =
-    modal?.mode === "edit" ? current.find((t) => t.id === modal.taskId) : undefined;
+    modal?.mode === "edit"
+      ? current.find((t) => t.id === modal.taskId)
+      : undefined;
 
   const handleSubmit = (values: TaskFormValues) => {
     if (modal?.mode === "edit") {
@@ -49,65 +60,115 @@ export default function Home() {
       setModal(null);
     } else {
       const result = addTask({ ...values, workspace });
-      if (result.ok) setModal(null);
+
+      if (result.ok) {
+        setModal(null);
+      }
     }
   };
 
   return (
-    <div className="flex h-screen bg-slate-50">
+    <div className="min-h-screen bg-slate-50 lg:flex lg:h-screen lg:overflow-hidden">
+
+      {/* Sidebar */}
       <Sidebar
         active={workspace}
         onChange={setWorkspace}
-        counts={{ personal: personalTasks.length, team: teamTasks.length }}
+        counts={{
+          personal: personalTasks.length,
+          team: teamTasks.length,
+        }}
         used={current.length}
         limit={limit}
       />
-      <main className="flex-1 space-y-8 overflow-y-auto p-10">
-        <Header
-          userName="Alex"
-          workspace={workspace}
-          onWorkspaceChange={setWorkspace}
-          onAddTask={() => setModal({ mode: "add" })}
-          canAddTask={canAdd}
-        />
 
-        {workspace === "team" && (
-          <RolePermissions role={role} onRoleChange={setRole} />
-        )}
+      {/* Main Content */}
+      <main className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto">
 
-        <StatsCards stats={getStats(current)} loading={status === "loading"} />
-        <TaskTable
-          title={workspace === "personal" ? "Personal Tasks" : "Team Tasks"}
-          used={current.length}
-          limit={limit}
-          note={
-            workspace === "personal"
-              ? `Free plan allows up to ${limit} tasks`
-              : "Shared with Engineering & Product"
-          }
-          tasks={current}
-          status={status}
-          errorMessage={error}
-          onRetry={reload}
-          onAdd={canAdd ? () => setModal({ mode: "add" }) : undefined}
-          onToggleDone={toggleDone}
-          onEdit={(id) => setModal({ mode: "edit", taskId: id })}
-          onDelete={deleteTask}
-          canEdit={perms.canEdit}
-          canDelete={perms.canDelete}
-        />
+        <div className="mx-auto w-full max-w-[1600px] space-y-5 p-4 sm:space-y-6 sm:p-6 lg:space-y-8 lg:p-8 xl:p-10">
 
-        {workspace === "team" && isReady && (
-          <PersonalTasksPreview
-            tasks={personalTasks}
-            onOpenPersonal={() => setWorkspace("personal")}
+          {/* Header */}
+          <Header
+            userName="Alex"
+            workspace={workspace}
+            onWorkspaceChange={setWorkspace}
+            onAddTask={() => setModal({ mode: "add" })}
+            canAddTask={canAdd}
           />
-        )}
+
+          {/* Team Permissions */}
+          {workspace === "team" && (
+            <div className="min-w-0">
+              <RolePermissions
+                role={role}
+                onRoleChange={setRole}
+              />
+            </div>
+          )}
+
+          {/* Statistics */}
+          <div className="min-w-0">
+            <StatsCards
+              stats={getStats(current)}
+              loading={status === "loading"}
+            />
+          </div>
+
+          {/* Task Table */}
+          <div className="min-w-0">
+            <TaskTable
+              title={
+                workspace === "personal"
+                  ? "Personal Tasks"
+                  : "Team Tasks"
+              }
+              used={current.length}
+              limit={limit}
+              note={
+                workspace === "personal"
+                  ? `Free plan allows up to ${limit} tasks`
+                  : "Shared with Engineering & Product"
+              }
+              tasks={current}
+              status={status}
+              errorMessage={error}
+              onRetry={reload}
+              onAdd={
+                canAdd
+                  ? () => setModal({ mode: "add" })
+                  : undefined
+              }
+              onToggleDone={toggleDone}
+              onEdit={(id) =>
+                setModal({ mode: "edit", taskId: id })
+              }
+              onDelete={deleteTask}
+              canEdit={perms.canEdit}
+              canDelete={perms.canDelete}
+            />
+          </div>
+
+          {/* Personal Tasks Preview */}
+          {workspace === "team" && isReady && (
+            <div className="min-w-0">
+              <PersonalTasksPreview
+                tasks={personalTasks}
+                onOpenPersonal={() => setWorkspace("personal")}
+              />
+            </div>
+          )}
+
+        </div>
       </main>
 
+      {/* Task Modal */}
       {modal && (
         <TaskModal
-          key={modal.mode === "edit" ? modal.taskId : "new"}
+          key={
+            modal.mode === "edit"
+              ? modal.taskId
+              : "new"
+          }
           mode={modal.mode}
           workspace={workspace}
           task={editingTask}
@@ -117,6 +178,7 @@ export default function Home() {
           onClose={() => setModal(null)}
         />
       )}
+
     </div>
   );
 }

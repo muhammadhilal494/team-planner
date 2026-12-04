@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Plus, User, Users } from "lucide-react";
@@ -12,8 +13,10 @@ type HeaderProps = {
 };
 
 const subtitles: Record<Workspace, string> = {
-  personal: "Track your personal priorities and upcoming deadlines in one place.",
-  team: "Coordinate shared deliverables and manage team permissions across your sprint.",
+  personal:
+    "Track your personal priorities and upcoming deadlines in one place.",
+  team:
+    "Coordinate shared deliverables and manage team permissions across your sprint.",
 };
 
 const toggleOptions = [
@@ -29,26 +32,34 @@ export default function Header({
   canAddTask,
 }: HeaderProps) {
   return (
-    <header className="flex items-start justify-between gap-6">
+    <header className="flex min-w-0 flex-col gap-5 sm:gap-6 lg:flex-row lg:items-center lg:justify-between">
+
       {/* Greeting */}
-      <div>
-        <h1 className="text-4xl font-semibold tracking-tight text-slate-900">
+      <div className="min-w-0">
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl lg:text-4xl">
           Welcome back, {userName}
         </h1>
-        <p className="mt-2 text-slate-500">{subtitles[workspace]}</p>
+
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-500 sm:text-base">
+          {subtitles[workspace]}
+        </p>
       </div>
 
       {/* Actions */}
-      <div className="flex shrink-0 items-center gap-4">
-        {/* Workspace toggle */}
-        <div className="flex rounded-xl border border-slate-200 bg-slate-100 p-1">
+      <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center lg:w-auto lg:shrink-0">
+
+        {/* Workspace Toggle */}
+        <div className="flex w-full rounded-xl border border-slate-200 bg-slate-100 p-1 sm:w-auto">
           {toggleOptions.map(({ id, label, icon: Icon }) => {
             const isActive = workspace === id;
+
             return (
               <button
                 key={id}
+                type="button"
                 onClick={() => onWorkspaceChange(id)}
-                className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
+                aria-pressed={isActive}
+                className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors sm:flex-none sm:px-4 ${
                   isActive
                     ? "bg-white text-slate-900 shadow-sm"
                     : "text-slate-500 hover:text-slate-700"
@@ -61,11 +72,12 @@ export default function Header({
           })}
         </div>
 
-        {/* Add task */}
+        {/* Add Task */}
         <button
+          type="button"
           onClick={onAddTask}
           disabled={!canAddTask}
-          className="flex items-center gap-2 rounded-xl bg-indigo-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-800"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
         >
           <Plus size={18} />
           Add Task
